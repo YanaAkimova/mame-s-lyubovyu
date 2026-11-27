@@ -13,12 +13,16 @@ function countRedPdfPixels(buffer: Buffer) {
   const height = Number(dictionary.match(/\/Height (\d+)/)![1]);
   const length = Number(dictionary.match(/\/Length (\d+)/)![1]);
   const data = inflateSync(buffer.subarray(stream + 7, stream + 7 + length));
+  expect(width).toBe(1400);
+  expect(height).toBe(1980);
   const stride = width * 3;
+  expect(data.length).toBe(height * (stride + 1));
   let previous = new Uint8Array(stride);
   let offset = 0;
   let red = 0;
   for (let y = 0; y < height; y++) {
     const filter = data[offset++];
+    if (filter > 4) throw new Error("Неизвестный PNG-фильтр");
     const row = new Uint8Array(stride);
     for (let x = 0; x < stride; x++) {
       const left = x >= 3 ? row[x - 3] : 0;
@@ -28,7 +32,6 @@ function countRedPdfPixels(buffer: Buffer) {
       const pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - upperLeft);
       const paeth = pa <= pb && pa <= pc ? left : pb <= pc ? up : upperLeft;
       const predictor = [0, left, up, Math.floor((left + up) / 2), paeth][filter];
-      expect(predictor).toBeDefined();
       row[x] = (data[offset++] + predictor) & 255;
     }
     for (let x = 0; x < stride; x += 3) {

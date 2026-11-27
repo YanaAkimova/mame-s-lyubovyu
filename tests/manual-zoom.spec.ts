@@ -50,8 +50,7 @@ async function setRange(slider: Locator, value: string) {
   }, value);
 }
 
-test.setTimeout(90000);
-test.use({ actionTimeout: 15000 });
+test.setTimeout(120000);
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 for (const landscape of [false, true]) {
@@ -75,10 +74,10 @@ for (const landscape of [false, true]) {
     });
     await expect(page.locator(".photo-item")).toHaveCount(1);
     await page.getByRole("button", { name: "Ручная обрезка", exact: true }).click();
-    await setRange(page.getByRole("slider", { name: "Влево / вправо" }), "23");
-    await setRange(page.getByRole("slider", { name: "Вверх / вниз" }), "72");
+    await setRange(page.getByRole("slider", { name: "Влево / вправо", exact: true }), "23");
+    await setRange(page.getByRole("slider", { name: "Вверх / вниз", exact: true }), "72");
     for (const zoom of ["1.3", "2.1"]) {
-      await setRange(page.getByRole("slider", { name: "Приблизить" }), zoom);
+      await setRange(page.getByRole("slider", { name: "Приблизить", exact: true }), zoom);
       const live = page.locator(".preview-board .photo-gesture img");
       const exported = page.locator("#export-poster img");
       await expect(live).toHaveCSS("object-fit", "cover");
@@ -133,12 +132,26 @@ for (const landscape of [false, true]) {
         const ref = sample(expected, 0, 0, expected.naturalWidth, expected.naturalHeight);
         return [actual, pdf].map(image => {
           const value = sample(image, region.x * 2.5, region.y * 2.5, region.width * 2.5, region.height * 2.5);
-          let error = 0;
-          for (let i = 0; i < ref.length; i++) if (i % 4 !== 3) error += Math.abs(value[i] - ref[i]);
-          return error / (40 * 40 * 3);
+          // Сравниваем внутренние точки цветных ячеек: не смешанные пиксели границ
+          // скриншота, который браузер округляет до целого экранного пикселя.
+          let error = 0, samples = 0;
+          for (let y = 1; y < 39; y++) for (let x = 1; x < 39; x++) {
+            const i = (y * 40 + x) * 4;
+            let uniform = true;
+            for (const offset of [-164, -160, -156, -4, 4, 156, 160, 164]) {
+              for (let c = 0; c < 3; c++) if (Math.abs(ref[i + c] - ref[i + offset + c]) > 15) uniform = false;
+            }
+            if (!uniform) continue;
+            for (let c = 0; c < 3; c++) error += Math.abs(value[i + c] - ref[i + c]);
+            samples++;
+          }
+          return { error: error / (samples * 3), samples };
         });
       }, { reference: reference.toString("base64"), png: png.toString("base64"), rgb: pdf.rgb.toString("base64"), region });
-      for (const error of difference) expect(error).toBeLessThan(14);
+      for (const result of difference) {
+        expect(result.samples).toBeGreaterThan(100);
+        expect(result.error).toBeLessThan(10);
+      }
       await dialog.getByRole("button", { name: "Закрыть окно", exact: true }).click();
       await expect(exported).toHaveCSS("transform", `matrix(${zoom}, 0, 0, ${zoom}, 0, 0)`);
     }

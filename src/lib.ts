@@ -151,8 +151,8 @@ export async function renderPosterAssets(
   // На телефоне держим canvas меньше 3 Мп, чтобы не исчерпать память Safari.
   const width = mobile ? 1400 : 2480;
   // Берём размеры из предпросмотра, без повторного расчёта масштаба в копии.
-  const wholePhotos = Array.from(
-    node.querySelectorAll<HTMLImageElement>(".photo-clip.fit-contain img"),
+  const photos = Array.from(
+    node.querySelectorAll<HTMLImageElement>(".photo-clip img"),
   ).map((image) => {
     const style = getComputedStyle(image);
     return {
@@ -160,6 +160,10 @@ export async function renderPosterAssets(
       width: Number.parseFloat(style.width),
       height: Number.parseFloat(style.height),
       filter: style.filter,
+      fit: style.objectFit,
+      position: style.objectPosition,
+      transform: style.transform,
+      origin: style.transformOrigin,
     };
   });
   const canvas = await html2canvas(node, {
@@ -184,7 +188,7 @@ export async function renderPosterAssets(
         "position:absolute;left:0;top:0;width:560px;height:792px;pointer-events:none;";
       poster.style.transform = "none";
       poster.style.margin = "0";
-      freezeWholePhotos(poster, wholePhotos, width / 560);
+      freezePhotos(poster, photos, width / 560);
     },
   });
   try {
@@ -219,14 +223,16 @@ export async function renderPosterAssets(
   }
 }
 
-/** Фиксируем «Фото целиком» до экспорта: без cover, zoom и повторного object-fit. */
-function freezeWholePhotos(
+/** Сохраняем уже выбранный кадр в canvas, не применяя CSS-масштаб второй раз. */
+function freezePhotos(
   poster: HTMLElement,
-  sources: { image: HTMLImageElement; width: number; height: number; filter: string }[],
+  sources: {
+    image: HTMLImageElement; width: number; height: number; filter: string;
+    fit: string; position: string; transform: string; origin: string;
+  }[],
   pixelRatio: number,
 ) {
-  const images = poster.querySelectorAll<HTMLImageElement>(".photo-clip.fit-contain img");
-  images.forEach((image, index) => {
+  poster.querySelectorAll<HTMLImageElement>(".photo-clip img").forEach((image, index) => {
     const source = sources[index];
     if (!source || !Number.isFinite(source.width) || !Number.isFinite(source.height) || source.width <= 0 || source.height <= 0) {
       throw new Error("Не удалось определить размер фотографии.");
@@ -236,15 +242,19 @@ function freezeWholePhotos(
     photo.height = Math.max(1, Math.round(source.height * pixelRatio));
     const context = photo.getContext("2d");
     if (!context) throw new Error("Не удалось подготовить фотографию.");
-    const ratio = Math.min(
-      photo.width / source.image.naturalWidth,
-      photo.height / source.image.naturalHeight,
-    );
-    const width = source.image.naturalWidth * ratio;
-    const height = source.image.naturalHeight * ratio;
-    context.drawImage(source.image,
-      (photo.width - width) / 2, (photo.height - height) / 2, width, height,
-    );
+    const iw = source.image.naturalWidth, ih = source.image.naturalHeight;
+    const ratio = source.fit === "cover"
+      ? Math.max(source.width / iw, source.height / ih)
+      : Math.min(source.width / iw, source.height / ih);
+    const position = source.position.split(/\s+/).map(Number.parseFloat);
+    const origin = source.origin.split(/\s+/).map(Number.parseFloat);
+    const zoom = source.transform === "none" ? 1 : new DOMMatrixReadOnly(source.transform).a;
+    const width = iw * ratio, height = ih * ratio;
+    const x = (source.width - width) * (position[0] / 100) * zoom + origin[0] * (1 - zoom);
+    const y = (source.height - height) * (position[1] / 100) * zoom + origin[1] * (1 - zoom);
+    // Масштаб применяется один раз; рамка сама обрезает только выбранную область.
+    context.scale(photo.width / source.width, photo.height / source.height);
+    context.drawImage(source.image, x, y, width * zoom, height * zoom);
     photo.setAttribute("role", "img");
     photo.setAttribute("aria-label", image.alt);
     photo.style.cssText = "display:block;max-width:none;max-height:none;transform:none;border-radius:0;";

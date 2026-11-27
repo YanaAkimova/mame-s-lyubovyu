@@ -160,6 +160,7 @@ export default function PhotoGesture({
   }, [active, fit]);
 
   const style = {
+    objectFit: fit,
     objectPosition: `${initialX}% ${initialY}%`,
     transform: `scale(${initialZoom})`,
     transformOrigin: `${initialX}% ${initialY}%`,

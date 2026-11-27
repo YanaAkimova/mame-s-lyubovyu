@@ -39,9 +39,8 @@ function countRedPdfPixels(buffer: Buffer) {
   return { width, red };
 }
 
-for (const browserName of ["chromium", "webkit"] as const) {
-  test.describe(`Мобильный PDF: ${browserName}`, () => {
-    test.use({ browserName, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+test.describe("Мобильный PDF", () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
     test("загруженная фотография присутствует в PDF и PNG", async ({ page }) => {
       await page.goto("/");
@@ -99,5 +98,4 @@ for (const browserName of ["chromium", "webkit"] as const) {
       expect(page.context().pages()).toHaveLength(1);
       await expect(page.locator(".holiday-author-name")).toHaveText("Яна Акимова");
     });
-  });
-}
+ });

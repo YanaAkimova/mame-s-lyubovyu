@@ -130,49 +130,80 @@ export interface PosterAssets {
   imageName: string;
 }
 
-/** Готовит PDF для печати и картинку для фотопленки одним рендером. */
+/** Рисуем прямо на canvas: фотографии не проходят через SVG foreignObject Safari. */
 export async function renderPosterAssets(
   node: HTMLElement,
 ): Promise<PosterAssets> {
   await document.fonts.ready;
   await Promise.all(
-    Array.from(node.querySelectorAll("img")).map((image) => image.decode()),
+    Array.from(node.querySelectorAll("img")).map(async (image) => {
+      await image.decode();
+      if (!image.naturalWidth || !image.naturalHeight) {
+        throw new Error("Фотография ещё не загрузилась. Попробуй ещё раз.");
+      }
+    }),
   );
-  const [{ toPng }, { jsPDF }] = await Promise.all([
-    import("html-to-image"),
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas-pro"),
     import("jspdf"),
   ]);
-  // Render at A4's 300 dpi so Cyrillic lettering and photographs print crisply.
-  const image = await toPng(node, {
-    pixelRatio: 2480 / 560,
+  const mobile = window.matchMedia("(pointer: coarse), (max-width: 820px)").matches;
+  // На телефоне держим canvas меньше 3 Мп, чтобы не исчерпать память Safari.
+  const width = mobile ? 1400 : 2480;
+  const canvas = await html2canvas(node, {
+    scale: width / 560,
+    width: 560,
+    height: 792,
     backgroundColor: getComputedStyle(node).backgroundColor,
+    useCORS: true,
+    allowTaint: false,
+    foreignObjectRendering: false,
+    imageTimeout: 20000,
+    logging: false,
+    scrollX: 0,
+    scrollY: 0,
+    windowWidth: Math.max(1280, document.documentElement.clientWidth),
+    windowHeight: Math.max(1000, document.documentElement.clientHeight),
+    onclone: (clonedDocument) => {
+      const poster = clonedDocument.getElementById(node.id);
+      if (!poster?.parentElement) throw new Error("Не найден макет плаката.");
+      // Меняем только копию: исходный макет остаётся за экраном.
+      poster.parentElement.style.cssText =
+        "position:absolute;left:0;top:0;width:560px;height:792px;pointer-events:none;";
+      poster.style.transform = "none";
+      poster.style.margin = "0";
+    },
   });
-  const pdf = new jsPDF({
-    orientation: "portrait",
-    unit: "mm",
-    format: "a4",
-    compress: true,
-  });
-  pdf.addImage(image, "PNG", 0, 0, 210, 297, undefined, "FAST");
-  pdf.setProperties({
-    title: "Mame. S lyubovyu",
-    subject: "Mother's Day A4 poster",
-    creator: "Mame",
-  });
-  const imageBlob = await toBlob(image);
-  if (!imageBlob)
-    throw new Error("Не получилось подготовить изображение плаката.");
-  return {
-    pdfBlob: pdf.output("blob"),
-    imageBlob,
-    pdfName: POSTER_PDF_NAME,
-    imageName: POSTER_IMAGE_NAME,
-  };
-}
-
-async function toBlob(dataUrl: string): Promise<Blob | null> {
-  const response = await fetch(dataUrl);
-  return response.ok ? response.blob() : null;
+  try {
+    const imageBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Не получилось подготовить изображение плаката."));
+      }, "image/png");
+    });
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
+    pdf.addImage(canvas, "PNG", 0, 0, 210, 297, undefined, "FAST");
+    pdf.setProperties({
+      title: "Маме. С любовью.",
+      subject: "Плакат А4 ко Дню матери",
+      creator: "Яна Акимова",
+    });
+    return {
+      pdfBlob: pdf.output("blob"),
+      imageBlob,
+      pdfName: POSTER_PDF_NAME,
+      imageName: POSTER_IMAGE_NAME,
+    };
+  } finally {
+    // Освобождаем память после подготовки обоих файлов.
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 export function saveBlob(blob: Blob, filename: string) {

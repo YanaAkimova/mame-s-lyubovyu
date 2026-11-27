@@ -1,0 +1,28 @@
+name: Проверка мобильного PDF
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test tests/mobile-pdf.spec.ts tests/author.spec.ts tests/holiday.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: mobile-pdf-results
+          path: test-results/

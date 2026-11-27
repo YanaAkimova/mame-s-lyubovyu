@@ -13,7 +13,7 @@ test("brief holiday history and the author's greeting appear before the editor",
   await expect(welcome).toContainText("официально учреждён в 1998 году");
   await expect(welcome).toContainText("последнее воскресенье ноября");
   await expect(welcome.locator(".holiday-author-name")).toHaveText(
-    "Яна",
+    "Яна Акимова",
   );
   await expect(welcome.locator(".holiday-greeting p")).toContainText(
     "Дорогие мамы, желаю вам",

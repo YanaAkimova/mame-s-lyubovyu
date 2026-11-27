@@ -10,9 +10,9 @@ test("project authorship and first-person purpose are easy to find", async ({
 }) => {
   await expect(page.locator('meta[name="author"]')).toHaveAttribute(
     "content",
-    "Яна",
+    "Яна Акимова",
   );
-  await expect(page).toHaveTitle(/Проект Яны/);
+  await expect(page).toHaveTitle(/Проект Яны Акимовой/);
   await page.getByRole("button", { name: "О проекте", exact: true }).click();
   const story = page.locator("#about-project");
   await expect(story).toBeInViewport();
@@ -24,11 +24,11 @@ test("project authorship and first-person purpose are easy to find", async ({
     "говорить о любви важно не только в праздник",
   );
   await expect(story.locator(".author-signature strong")).toHaveText(
-    "Яна",
+    "Яна Акимова",
   );
   await page
     .getByRole("button", {
-      name: "Об авторе проекта: Яна",
+      name: "Об авторе проекта: Яна Акимова",
       exact: true,
     })
     .click();
@@ -44,7 +44,7 @@ test("the author section is accessible from the mobile menu", async ({
   await expect(page.locator(".mobile-nav")).toHaveCount(0);
   await expect(page.locator("#about-project")).toBeInViewport();
   await expect(page.locator(".author-signature strong")).toHaveText(
-    "Яна",
+    "Яна Акимова",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,

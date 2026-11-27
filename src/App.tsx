@@ -67,6 +67,7 @@ import {
   loadDrafts,
   persistDrafts,
   readPhoto,
+  type PosterAssets,
 } from "./lib";
 
 type ModalName =
@@ -78,6 +79,7 @@ type ModalName =
   | "preview"
   | "example"
   | "print"
+  | "download"
   | null;
 type Output = "pdf" | "print";
 
@@ -101,6 +103,7 @@ function App() {
   const [dragging, setDragging] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [readyAssets, setReadyAssets] = useState<PosterAssets | null>(null);
   const [wishCategory, setWishCategory] = useState("Новые");
   const [wishOffset, setWishOffset] = useState(0);
   const [className, setClassName] = useState("3Б");
@@ -108,7 +111,10 @@ function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadLock = useRef(false);
-  const closeModal = useCallback(() => setModal(null), []);
+  const closeModal = useCallback(() => {
+    setModal(null);
+    setReadyAssets(null);
+  }, []);
   const notify = useCallback(
     (text: string, error = false) => setToast({ text, error }),
     [],
@@ -329,7 +335,7 @@ function App() {
     }
   }
 
-  /** Скачивает PDF автоматически и сразу предлагает сохранить плакат в фотопленку. */
+  /** Готовит файлы; на телефоне сохранение запускается отдельным касанием. */
   async function performOutput(output: Output) {
     if (output === "print") {
       setModal("print");
@@ -338,9 +344,16 @@ function App() {
     setModal(null);
     const node = document.getElementById("export-poster");
     if (!node || exporting) return;
+    setReadyAssets(null);
     setExporting(true);
     try {
       const assets = await renderPosterAssets(node);
+      if (window.matchMedia("(pointer: coarse), (max-width: 820px)").matches) {
+        // Новое касание сохраняет файл без пустого окна и без потери активации.
+        setReadyAssets(assets);
+        setModal("download");
+        return;
+      }
       saveBlob(assets.pdfBlob, assets.pdfName);
       const share = await sharePosterImage(assets);
       if (share === "shared") {
@@ -1770,6 +1783,32 @@ function App() {
                   <Bookmark size={15} /> Сохранить
                 </button>
               </div>
+            </Modal>
+          )}
+
+          {modal === "download" && readyAssets && (
+            <Modal title="Плакат готов!" onClose={closeModal}>
+              <p className="modal-intro">
+                Фотографии и пожелания уже включены в PDF. Нажми кнопку ниже,
+                чтобы сохранить готовый файл.
+              </p>
+              <button
+                className="primary-button full-button"
+                onClick={() => saveBlob(readyAssets.pdfBlob, readyAssets.pdfName)}
+              >
+                <Download size={18} /> Сохранить PDF на устройство
+              </button>
+              <button
+                className="secondary-button full-button"
+                style={{ marginTop: 12 }}
+                onClick={() => saveBlob(readyAssets.imageBlob, readyAssets.imageName)}
+              >
+                <ImagePlus size={18} /> Сохранить плакат картинкой
+              </button>
+              <p className="form-help">
+                На iPhone, если открылся просмотр PDF, нажми «Поделиться» →
+                «Сохранить в Файлы». На Android файл появится в загрузках.
+              </p>
             </Modal>
           )}
 

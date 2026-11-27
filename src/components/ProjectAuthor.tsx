@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { DrawnHeart } from "./Poster";
 
-export const PROJECT_AUTHOR_NAME = "Яна";
+export const PROJECT_AUTHOR_NAME = "Яна Акимова";
 
 export const PROJECT_AUTHOR_MESSAGE = [
   "Я создала проект «Маме. С любовью.», чтобы каждому ребёнку было легче сказать маме самое главное: «Я тебя люблю».",

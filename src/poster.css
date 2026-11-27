@@ -1,0 +1,1113 @@
+/* Fixed A4 compositions. The image area never shrinks to accommodate a message. */
+.poster-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+}
+.poster-scale {
+  position: absolute;
+  width: 560px;
+  height: 792px;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+.poster-art {
+  width: 560px;
+  height: 792px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--poster-ink);
+  background: var(--poster-bg);
+  font-family: Lora, Georgia, serif;
+  text-align: center;
+}
+.poster-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--poster-accent);
+  z-index: 0;
+}
+.poster-keyline {
+  position: absolute;
+  inset: 23px;
+  border: 1px solid var(--poster-soft);
+}
+.poster-accent-rule {
+  position: absolute;
+  top: 684px;
+  left: 251px;
+  width: 58px;
+  height: 1px;
+  background: var(--poster-accent);
+  opacity: 0.65;
+}
+.poster-holiday {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  width: 464px;
+  height: 16px;
+  font-family: Manrope, sans-serif;
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 3.7px;
+  z-index: 2;
+}
+.poster-text {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  overflow: hidden;
+}
+.poster-text > span {
+  display: block;
+  width: 100%;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+  line-height: inherit;
+}
+.poster-greeting {
+  top: 61px;
+  left: 48px;
+  width: 464px;
+  height: 81px;
+  font-size: 37px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -1.25px;
+}
+.poster-photos {
+  position: absolute;
+  top: 160px;
+  left: 48px;
+  width: 464px;
+  height: 428px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  z-index: 1;
+}
+.poster-photo {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: var(--poster-bg);
+}
+.photo-clip {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--poster-bg);
+}
+.photo-clip.fit-contain {
+  border-radius: 0 !important;
+}
+.photo-clip.fit-contain img {
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  border-radius: 0 !important;
+}
+.poster-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transform-origin: center;
+}
+.poster-wish {
+  top: 609px;
+  left: 66px;
+  width: 428px;
+  height: 67px;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.15px;
+}
+.poster-love {
+  position: absolute;
+  top: 698px;
+  left: 48px;
+  width: 464px;
+  height: 20px;
+  font-family: Lora, Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--poster-ink);
+  z-index: 2;
+}
+.poster-signature {
+  top: 730px;
+  left: 48px;
+  width: 464px;
+  height: 27px;
+  font-family: Lora, Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  letter-spacing: 0.1px;
+}
+.font-hand .poster-greeting {
+  font-family: Caveat, cursive;
+  font-size: 48px;
+  line-height: 0.98;
+  letter-spacing: -0.7px;
+}
+.font-hand .poster-signature {
+  font-family: Caveat, cursive;
+  font-style: normal;
+  font-size: 22px;
+}
+.font-sans .poster-greeting {
+  font-family: Manrope, sans-serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -1.4px;
+}
+.font-sans .poster-wish {
+  font-family: Manrope, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.poster-photos.count-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.poster-photos.count-3 {
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.poster-photos.count-3 .photo-1 {
+  grid-row: span 2;
+}
+.poster-photos.count-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* 01. An oversized portrait mounted like a fine-art photograph. */
+.motif-atelier .poster-photos {
+  padding: 7px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-atelier .poster-keyline {
+  inset: 16px;
+  opacity: 0.45;
+}
+.motif-atelier .poster-holiday {
+  top: 28px;
+}
+.motif-atelier .poster-greeting {
+  font-size: 41px;
+  height: 85px;
+}
+.motif-atelier .poster-accent-rule {
+  width: 18px;
+  left: 271px;
+}
+
+/* 02. An intimate, wide family portrait with softly rounded corners. */
+.motif-embrace .poster-keyline {
+  inset: 18px;
+  border-radius: 4px;
+}
+.motif-embrace .poster-greeting {
+  top: 57px;
+  height: 91px;
+  font-size: 43px;
+  font-style: italic;
+}
+.motif-embrace .poster-photos {
+  left: 32px;
+  top: 169px;
+  width: 496px;
+  height: 408px;
+}
+.motif-embrace .count-1 .photo-clip {
+  border-radius: 110px 110px 3px 3px;
+}
+.motif-embrace .poster-wish {
+  top: 601px;
+  height: 76px;
+}
+.motif-embrace .poster-accent-rule {
+  width: 34px;
+  left: 263px;
+}
+
+/* 03. A dark, monochrome portrait with a restrained metallic accent. */
+.motif-velvet .poster-keyline {
+  inset: 20px;
+  border-color: var(--poster-accent);
+  opacity: 0.55;
+}
+.motif-velvet .poster-holiday {
+  top: 32px;
+  color: var(--poster-accent);
+}
+.motif-velvet .poster-greeting {
+  top: 65px;
+  height: 83px;
+  font-size: 39px;
+}
+.motif-velvet .poster-photos {
+  left: 61px;
+  top: 164px;
+  width: 438px;
+  height: 426px;
+  padding: 5px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-velvet .poster-photo img {
+  filter: grayscale(1) contrast(1.04);
+}
+.motif-velvet .poster-wish {
+  top: 610px;
+  height: 67px;
+}
+.motif-velvet .poster-love {
+  color: var(--poster-accent);
+}
+.velvet-emblem {
+  position: absolute;
+  width: 34px;
+  height: 16px;
+  left: 263px;
+  top: 679px;
+}
+.motif-velvet .poster-accent-rule {
+  display: none;
+}
+
+/* 04. An architectural arch, not a small circular photograph. */
+.motif-arch .poster-keyline {
+  inset: 21px 26px;
+  border-color: var(--poster-accent);
+  opacity: 0.6;
+}
+.motif-arch .poster-greeting {
+  top: 56px;
+  height: 85px;
+  font-size: 39px;
+}
+.motif-arch .poster-photos {
+  left: 73px;
+  top: 155px;
+  width: 414px;
+  height: 442px;
+}
+.motif-arch .count-1::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--poster-accent);
+  border-radius: 225px 225px 0 0;
+}
+.motif-arch .count-1 .photo-clip {
+  border-radius: 215px 215px 0 0;
+}
+.motif-arch .botanical-line {
+  width: 48px;
+  height: 280px;
+  top: 337px;
+  opacity: 0.65;
+}
+.motif-arch .botanical-left {
+  left: 19px;
+}
+.motif-arch .botanical-right {
+  right: 19px;
+}
+.motif-arch .poster-wish {
+  top: 619px;
+  height: 58px;
+}
+
+/* 05. Fine botanical engraving stays outside the image and the words. */
+.motif-botanical .poster-keyline {
+  inset: 17px;
+}
+.motif-botanical .poster-greeting {
+  top: 57px;
+  font-size: 37px;
+  height: 87px;
+}
+.motif-botanical .poster-photos {
+  left: 64px;
+  top: 159px;
+  width: 432px;
+  height: 431px;
+  padding: 6px;
+  border: 1px solid var(--poster-accent);
+}
+.botanical-line {
+  position: absolute;
+  width: 58px;
+  height: 430px;
+  top: 165px;
+  opacity: 0.8;
+}
+.botanical-left {
+  left: 5px;
+}
+.botanical-right {
+  right: 5px;
+  transform: scaleX(-1);
+}
+.motif-botanical .poster-love {
+  letter-spacing: 0.7px;
+}
+
+/* 06. Two photographs, composed as a diptych. */
+.motif-diptych .poster-keyline {
+  inset: 17px;
+  border-width: 0;
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+.motif-diptych .poster-greeting {
+  top: 60px;
+  height: 90px;
+  font-size: 41px;
+}
+.motif-diptych .poster-photos {
+  left: 35px;
+  top: 168px;
+  width: 490px;
+  height: 418px;
+  gap: 14px;
+}
+.motif-diptych .poster-photo {
+  padding: 5px;
+  border: 1px solid var(--poster-soft);
+}
+.motif-diptych .poster-wish {
+  top: 609px;
+}
+.motif-diptych .poster-accent-rule {
+  width: 70px;
+  left: 245px;
+}
+
+/* 07. Wide photography with print-safe margins and editorial typography. */
+.motif-horizon .poster-keyline {
+  display: none;
+}
+.motif-horizon .poster-holiday {
+  left: 39px;
+  width: 482px;
+  text-align: left;
+  top: 27px;
+}
+.motif-horizon .poster-greeting {
+  left: 39px;
+  top: 60px;
+  width: 482px;
+  height: 93px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 38px;
+}
+.motif-horizon .poster-photos {
+  left: 24px;
+  top: 175px;
+  width: 512px;
+  height: 410px;
+  gap: 5px;
+}
+.motif-horizon .poster-wish {
+  left: 39px;
+  top: 612px;
+  width: 482px;
+  text-align: left;
+}
+.motif-horizon .poster-love {
+  left: 39px;
+  text-align: left;
+}
+.motif-horizon .poster-signature {
+  left: 39px;
+  width: 482px;
+  text-align: left;
+}
+.motif-horizon .poster-accent-rule {
+  left: 39px;
+  width: 30px;
+}
+
+/* 08. A substantial oval portrait with a double hairline border. */
+.motif-oval .poster-keyline {
+  inset: 19px;
+  border-radius: 235px 235px 0 0;
+  opacity: 0.7;
+}
+.motif-oval .poster-holiday {
+  top: 35px;
+  font-size: 8px;
+  letter-spacing: 2.5px;
+}
+.motif-oval .poster-greeting {
+  top: 66px;
+  font-style: italic;
+  font-size: 37px;
+  height: 80px;
+}
+.motif-oval .poster-photos {
+  left: 78px;
+  top: 160px;
+  width: 404px;
+  height: 438px;
+}
+.motif-oval .count-1::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid var(--poster-accent);
+  border-radius: 50%;
+}
+.motif-oval .count-1 .photo-clip {
+  border-radius: 50%;
+}
+.motif-oval .poster-wish {
+  top: 621px;
+  height: 56px;
+}
+
+/* 09. A large hero photograph above two smaller memories. */
+.motif-gallery .poster-keyline {
+  display: none;
+}
+.motif-gallery .poster-holiday {
+  top: 30px;
+  left: 36px;
+  width: 488px;
+  text-align: left;
+}
+.motif-gallery .poster-greeting {
+  top: 62px;
+  left: 36px;
+  width: 488px;
+  height: 82px;
+  text-align: left;
+}
+.motif-gallery .poster-photos {
+  top: 166px;
+  left: 36px;
+  width: 488px;
+  height: 424px;
+  gap: 8px;
+}
+.motif-gallery .count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 268px 148px;
+}
+.motif-gallery .count-3 .photo-1 {
+  grid-row: auto;
+  grid-column: span 2;
+}
+.motif-gallery .poster-accent-rule {
+  width: 488px;
+  left: 36px;
+  opacity: 0.3;
+}
+
+/* 10. A high portrait paired with a narrow magazine-style headline. */
+.motif-editorial .poster-keyline {
+  inset: 22px;
+  border-width: 0;
+  border-bottom-width: 1px;
+}
+.motif-editorial .poster-holiday {
+  left: 35px;
+  top: 37px;
+  width: 490px;
+  text-align: left;
+}
+.motif-editorial .poster-photos {
+  top: 92px;
+  left: 35px;
+  width: 325px;
+  height: 513px;
+  gap: 7px;
+}
+.motif-editorial .poster-greeting {
+  top: 133px;
+  left: 378px;
+  width: 157px;
+  height: 324px;
+  font-size: 39px;
+  text-align: left;
+  align-items: flex-start;
+  line-height: 1.2;
+  letter-spacing: -1.3px;
+}
+.motif-editorial .poster-wish {
+  top: 626px;
+  left: 35px;
+  width: 490px;
+  height: 52px;
+  font-size: 15.5px;
+  text-align: left;
+}
+.motif-editorial .poster-love {
+  left: 35px;
+  width: 490px;
+  text-align: left;
+}
+.motif-editorial .poster-signature {
+  left: 35px;
+  width: 490px;
+  text-align: left;
+}
+.motif-editorial .poster-accent-rule {
+  top: 493px;
+  left: 379px;
+  width: 38px;
+}
+
+/* 11. The photograph comes first on a quiet linen-like paper. */
+.motif-linen .poster-decoration {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 3px,
+      #9c856209 3px,
+      #9c856209 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 3px,
+      #9c856207 3px,
+      #9c856207 4px
+    );
+}
+.motif-linen .poster-keyline {
+  display: none;
+}
+.motif-linen .poster-holiday {
+  top: 30px;
+}
+.motif-linen .poster-photos {
+  top: 71px;
+  left: 49px;
+  width: 462px;
+  height: 442px;
+  padding: 8px;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px #49372110;
+}
+.motif-linen .poster-greeting {
+  top: 536px;
+  left: 48px;
+  height: 82px;
+  font-size: 36px;
+  font-style: italic;
+}
+.motif-linen .poster-wish {
+  top: 635px;
+  height: 56px;
+  font-size: 15px;
+}
+.motif-linen .poster-accent-rule {
+  display: none;
+}
+.motif-linen .poster-love {
+  top: 702px;
+}
+
+/* 12. Restrained Art Deco geometry. */
+.motif-deco .poster-keyline {
+  inset: 17px;
+  border-color: var(--poster-accent);
+}
+.motif-deco .poster-holiday {
+  top: 43px;
+}
+.motif-deco .poster-greeting {
+  top: 77px;
+  height: 78px;
+  font-size: 39px;
+}
+.motif-deco .poster-photos {
+  top: 173px;
+  left: 63px;
+  width: 434px;
+  height: 418px;
+  padding: 6px;
+  border: 3px double var(--poster-accent);
+}
+.motif-deco .poster-wish {
+  top: 612px;
+  height: 64px;
+}
+.deco-ornament {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.motif-deco .poster-accent-rule {
+  width: 16px;
+  left: 272px;
+}
+
+/* 13. Three vertically aligned photographs with a subtle central lift. */
+.motif-triptych .poster-keyline {
+  inset: 20px;
+  border-width: 0;
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+.motif-triptych .poster-greeting {
+  top: 59px;
+  height: 88px;
+  font-size: 37px;
+}
+.motif-triptych .poster-photos {
+  top: 167px;
+  left: 29px;
+  width: 502px;
+  height: 420px;
+  gap: 10px;
+}
+.motif-triptych .count-3 {
+  grid-template-columns: 1fr 1.24fr 1fr;
+  grid-template-rows: 1fr;
+  align-items: center;
+}
+.motif-triptych .count-3 .photo-1 {
+  grid-row: auto;
+}
+.motif-triptych .count-3 .photo-1,
+.motif-triptych .count-3 .photo-3 {
+  height: 360px;
+}
+.motif-triptych .poster-wish {
+  top: 611px;
+  height: 65px;
+}
+
+/* 14. A generous photographic print above a handwritten personal letter. */
+.motif-letter .poster-keyline {
+  inset: 15px;
+  border-color: var(--poster-soft);
+}
+.motif-letter .poster-holiday {
+  top: 28px;
+}
+.motif-letter .poster-photos {
+  top: 65px;
+  left: 47px;
+  width: 466px;
+  height: 445px;
+  padding: 9px 9px 22px;
+  background: #fffef9;
+  box-shadow: 1px 3px 10px #59442a0c;
+  transform: rotate(-1.3deg);
+}
+.motif-letter .poster-greeting {
+  top: 535px;
+  height: 84px;
+  font-size: 42px;
+}
+.motif-letter .poster-wish {
+  top: 634px;
+  height: 56px;
+  font-size: 15px;
+}
+.motif-letter .poster-love {
+  top: 701px;
+}
+.motif-letter .poster-accent-rule {
+  display: none;
+}
+
+/* 15. A panoramic family photograph and an expressive serif headline. */
+.motif-panorama .poster-keyline {
+  display: none;
+}
+.motif-panorama .poster-holiday {
+  top: 28px;
+}
+.motif-panorama .poster-greeting {
+  top: 62px;
+  left: 45px;
+  width: 470px;
+  height: 127px;
+  font-size: 57px;
+  line-height: 1.06;
+  letter-spacing: -2px;
+}
+.motif-panorama .poster-photos {
+  top: 212px;
+  left: 23px;
+  width: 514px;
+  height: 373px;
+}
+.motif-panorama .poster-wish {
+  top: 614px;
+  height: 63px;
+}
+.motif-panorama .poster-accent-rule {
+  width: 514px;
+  left: 23px;
+  opacity: 0.35;
+}
+
+/* Multiple uploaded pictures remain usable in every composition. */
+.poster-photos:not(.count-1)::before {
+  display: none;
+}
+.poster-photos:not(.count-1) .photo-clip {
+  border-radius: 0;
+}
+.motif-editorial .poster-photos.count-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.3fr 1fr;
+}
+.motif-editorial .poster-photos.count-3 .photo-1 {
+  grid-column: span 2;
+  grid-row: auto;
+}
+
+/* The second collection uses generous, unmasked photographic mounts. */
+.motif-album-light .poster-photos {
+  top: 70px;
+  left: 38px;
+  width: 484px;
+  height: 459px;
+  padding: 15px;
+  background: #fffdf8;
+  border: 1px solid var(--poster-soft);
+}
+.motif-album-light .poster-greeting {
+  top: 546px;
+  height: 76px;
+  font-style: italic;
+}
+.motif-album-light .poster-wish {
+  top: 638px;
+  height: 53px;
+}
+.motif-album-light .poster-accent-rule {
+  display: none;
+}
+.motif-album-light .poster-keyline {
+  inset: 14px;
+}
+
+.motif-silk .poster-decoration::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18px;
+  background: var(--poster-soft);
+}
+.motif-silk .poster-keyline {
+  inset: 23px 20px 23px 35px;
+  border-width: 0 0 1px;
+}
+.motif-silk .poster-holiday {
+  text-align: left;
+  left: 55px;
+}
+.motif-silk .poster-greeting {
+  left: 55px;
+  top: 62px;
+  width: 455px;
+  height: 83px;
+  text-align: left;
+}
+.motif-silk .poster-photos {
+  left: 55px;
+  top: 162px;
+  width: 455px;
+  height: 426px;
+  padding: 7px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-silk .poster-wish {
+  left: 55px;
+  width: 455px;
+  text-align: left;
+}
+.motif-silk .poster-love,
+.motif-silk .poster-signature {
+  left: 55px;
+  width: 455px;
+  text-align: left;
+}
+.motif-silk .poster-accent-rule {
+  left: 55px;
+  width: 30px;
+}
+
+.motif-duet .poster-photos {
+  left: 44px;
+  width: 472px;
+  height: 432px;
+  top: 159px;
+  gap: 14px;
+}
+.motif-duet .count-2 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.motif-duet .poster-photo {
+  border: 1px solid var(--poster-soft);
+  padding: 5px;
+}
+.motif-duet .poster-greeting {
+  font-size: 35px;
+}
+.motif-duet .poster-keyline {
+  inset: 20px;
+  border-style: double;
+  border-width: 3px;
+  opacity: 0.55;
+}
+
+.motif-keepsake .poster-keyline {
+  inset: 18px;
+  border: 0;
+  border-top: 1px solid var(--poster-accent);
+  border-bottom: 1px solid var(--poster-accent);
+}
+.motif-keepsake .poster-photos {
+  top: 159px;
+  left: 31px;
+  width: 498px;
+  height: 434px;
+  gap: 12px;
+}
+.motif-keepsake .poster-photo {
+  background: #fffdf8;
+  padding: 8px;
+  border: 1px solid var(--poster-soft);
+}
+.motif-keepsake .poster-greeting {
+  font-size: 35px;
+}
+.motif-keepsake .poster-wish {
+  top: 615px;
+  height: 61px;
+}
+
+.motif-correspondence .poster-photos {
+  top: 69px;
+  left: 66px;
+  width: 428px;
+  height: 453px;
+  padding: 9px 9px 20px;
+  background: #fffef9;
+  border: 1px solid var(--poster-soft);
+}
+.motif-correspondence .poster-greeting {
+  top: 541px;
+  left: 58px;
+  width: 444px;
+  height: 78px;
+  font-size: 40px;
+}
+.motif-correspondence .poster-wish {
+  top: 634px;
+  height: 56px;
+}
+.motif-correspondence .poster-accent-rule {
+  display: none;
+}
+.letter-seal {
+  position: absolute;
+  right: 28px;
+  bottom: 80px;
+  border: 1px solid var(--poster-accent);
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  font-family: Lora, serif;
+  font-size: 15px;
+  font-style: italic;
+  display: grid;
+  place-items: center;
+}
+
+.motif-moonlight .poster-keyline {
+  inset: 17px;
+  border-color: var(--poster-accent);
+  opacity: 0.6;
+}
+.motif-moonlight .poster-holiday {
+  top: 33px;
+  color: var(--poster-accent);
+}
+.motif-moonlight .poster-greeting {
+  top: 68px;
+  height: 78px;
+}
+.motif-moonlight .poster-photos {
+  top: 165px;
+  left: 50px;
+  width: 460px;
+  height: 424px;
+  padding: 7px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-moonlight .poster-love {
+  color: var(--poster-accent);
+}
+.moon-ornament {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  width: 50px;
+  height: 44px;
+  opacity: 0.65;
+}
+
+.motif-lilac .poster-keyline {
+  inset: 20px;
+  border: 3px double var(--poster-soft);
+}
+.motif-lilac .poster-greeting {
+  top: 65px;
+  height: 110px;
+  font-size: 43px;
+  font-style: italic;
+}
+.motif-lilac .poster-photos {
+  top: 193px;
+  left: 34px;
+  width: 492px;
+  height: 399px;
+  padding: 8px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-lilac .poster-wish {
+  top: 615px;
+  height: 60px;
+}
+
+.motif-herbarium .poster-keyline {
+  inset: 20px;
+  border-width: 0 0 1px;
+}
+.motif-herbarium .poster-greeting {
+  top: 61px;
+  left: 90px;
+  width: 416px;
+  height: 82px;
+  text-align: left;
+}
+.motif-herbarium .poster-holiday {
+  left: 90px;
+  width: 416px;
+  text-align: left;
+}
+.motif-herbarium .poster-photos {
+  left: 90px;
+  top: 158px;
+  width: 416px;
+  height: 438px;
+  padding: 6px;
+  border: 1px solid var(--poster-accent);
+}
+.motif-herbarium .botanical-left {
+  width: 76px;
+  height: 460px;
+  left: 9px;
+  top: 149px;
+}
+.motif-herbarium .botanical-right {
+  display: none;
+}
+.motif-herbarium .poster-wish {
+  top: 619px;
+  left: 75px;
+  width: 435px;
+  height: 57px;
+}
+
+.motif-mosaic .poster-keyline {
+  inset: 20px;
+  border-width: 0 0 1px;
+}
+.motif-mosaic .poster-greeting {
+  left: 35px;
+  width: 490px;
+  top: 63px;
+  height: 86px;
+  text-align: left;
+  font-size: 35px;
+}
+.motif-mosaic .poster-holiday {
+  left: 35px;
+  width: 490px;
+  text-align: left;
+}
+.motif-mosaic .poster-photos {
+  top: 166px;
+  left: 35px;
+  width: 490px;
+  height: 427px;
+  gap: 12px;
+}
+.motif-mosaic .count-3 {
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.motif-mosaic .poster-photo {
+  padding: 5px;
+  border: 1px solid var(--poster-soft);
+}
+.motif-mosaic .poster-wish {
+  top: 614px;
+  height: 62px;
+}
+
+.motif-harmony .poster-keyline {
+  inset: 18px;
+}
+.motif-harmony .poster-photos {
+  top: 73px;
+  left: 40px;
+  width: 480px;
+  height: 447px;
+  padding: 6px;
+  border: 1px solid var(--poster-soft);
+}
+.motif-harmony .poster-greeting {
+  top: 546px;
+  left: 43px;
+  width: 225px;
+  height: 135px;
+  font-size: 40px;
+  text-align: left;
+}
+.motif-harmony .poster-wish {
+  top: 549px;
+  left: 301px;
+  width: 215px;
+  height: 132px;
+  font-size: 15.5px;
+  text-align: left;
+}
+.motif-harmony .poster-accent-rule {
+  top: 550px;
+  left: 282px;
+  width: 1px;
+  height: 123px;
+}

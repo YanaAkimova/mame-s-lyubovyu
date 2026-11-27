@@ -50,7 +50,8 @@ async function setRange(slider: Locator, value: string) {
   }, value);
 }
 
-test.setTimeout(120000);
+test.setTimeout(90000);
+test.use({ actionTimeout: 15000 });
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 for (const landscape of [false, true]) {
@@ -74,10 +75,10 @@ for (const landscape of [false, true]) {
     });
     await expect(page.locator(".photo-item")).toHaveCount(1);
     await page.getByRole("button", { name: "Ручная обрезка", exact: true }).click();
-    await setRange(page.getByRole("slider", { name: "Влево / вправо", exact: true }), "23");
-    await setRange(page.getByRole("slider", { name: "Вверх / вниз", exact: true }), "72");
+    await setRange(page.getByRole("slider", { name: "Влево / вправо" }), "23");
+    await setRange(page.getByRole("slider", { name: "Вверх / вниз" }), "72");
     for (const zoom of ["1.3", "2.1"]) {
-      await setRange(page.getByRole("slider", { name: "Приблизить", exact: true }), zoom);
+      await setRange(page.getByRole("slider", { name: "Приблизить" }), zoom);
       const live = page.locator(".preview-board .photo-gesture img");
       const exported = page.locator("#export-poster img");
       await expect(live).toHaveCSS("object-fit", "cover");

@@ -150,6 +150,18 @@ export async function renderPosterAssets(
   const mobile = window.matchMedia("(pointer: coarse), (max-width: 820px)").matches;
   // На телефоне держим canvas меньше 3 Мп, чтобы не исчерпать память Safari.
   const width = mobile ? 1400 : 2480;
+  // Берём размеры из предпросмотра, без повторного расчёта масштаба в копии.
+  const wholePhotos = Array.from(
+    node.querySelectorAll<HTMLImageElement>(".photo-clip.fit-contain img"),
+  ).map((image) => {
+    const style = getComputedStyle(image);
+    return {
+      image,
+      width: Number.parseFloat(style.width),
+      height: Number.parseFloat(style.height),
+      filter: style.filter,
+    };
+  });
   const canvas = await html2canvas(node, {
     scale: width / 560,
     width: 560,
@@ -172,6 +184,7 @@ export async function renderPosterAssets(
         "position:absolute;left:0;top:0;width:560px;height:792px;pointer-events:none;";
       poster.style.transform = "none";
       poster.style.margin = "0";
+      freezeWholePhotos(poster, wholePhotos, width / 560);
     },
   });
   try {
@@ -204,6 +217,42 @@ export async function renderPosterAssets(
     canvas.width = 0;
     canvas.height = 0;
   }
+}
+
+/** Фиксируем «Фото целиком» до экспорта: без cover, zoom и повторного object-fit. */
+function freezeWholePhotos(
+  poster: HTMLElement,
+  sources: { image: HTMLImageElement; width: number; height: number; filter: string }[],
+  pixelRatio: number,
+) {
+  const images = poster.querySelectorAll<HTMLImageElement>(".photo-clip.fit-contain img");
+  images.forEach((image, index) => {
+    const source = sources[index];
+    if (!source || !Number.isFinite(source.width) || !Number.isFinite(source.height) || source.width <= 0 || source.height <= 0) {
+      throw new Error("Не удалось определить размер фотографии.");
+    }
+    const photo = poster.ownerDocument.createElement("canvas");
+    photo.width = Math.max(1, Math.round(source.width * pixelRatio));
+    photo.height = Math.max(1, Math.round(source.height * pixelRatio));
+    const context = photo.getContext("2d");
+    if (!context) throw new Error("Не удалось подготовить фотографию.");
+    const ratio = Math.min(
+      photo.width / source.image.naturalWidth,
+      photo.height / source.image.naturalHeight,
+    );
+    const width = source.image.naturalWidth * ratio;
+    const height = source.image.naturalHeight * ratio;
+    context.drawImage(source.image,
+      (photo.width - width) / 2, (photo.height - height) / 2, width, height,
+    );
+    photo.setAttribute("role", "img");
+    photo.setAttribute("aria-label", image.alt);
+    photo.style.cssText = "display:block;max-width:none;max-height:none;transform:none;border-radius:0;";
+    photo.style.width = source.width + "px";
+    photo.style.height = source.height + "px";
+    photo.style.filter = source.filter;
+    image.replaceWith(photo);
+  });
 }
 
 export function saveBlob(blob: Blob, filename: string) {

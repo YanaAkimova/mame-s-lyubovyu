@@ -20,6 +20,7 @@ function countRedPdfPixels(buffer: Buffer) {
   let previous = new Uint8Array(stride);
   let offset = 0;
   let red = 0;
+  const corners = [0, 0, 0, 0];
   for (let y = 0; y < height; y++) {
     const filter = data[offset++];
     if (filter > 4) throw new Error("Неизвестный PNG-фильтр");
@@ -35,32 +36,59 @@ function countRedPdfPixels(buffer: Buffer) {
       row[x] = (data[offset++] + predictor) & 255;
     }
     for (let x = 0; x < stride; x += 3) {
-      if (row[x] > 240 && row[x + 1] < 20 && row[x + 2] < 20) red++;
+      const r = row[x], g = row[x + 1], b = row[x + 2];
+      if (r > 240 && g < 20 && b < 20) { red++; corners[0]++; }
+      if (r < 20 && g > 240 && b < 20) corners[1]++;
+      if (r < 20 && g < 20 && b > 240) corners[2]++;
+      if (r > 240 && g < 20 && b > 240) corners[3]++;
     }
     previous = row;
   }
-  return { width, red };
+  return { width, red, corners };
 }
 
 test.describe("Мобильный PDF", () => {
     test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-    test("загруженная фотография присутствует в PDF и PNG", async ({ page }) => {
+    for (const landscape of [false, true]) {
+    test(`Фото ${landscape ? "горизонтальное" : "вертикальное"}: края не обрезаются в PDF и PNG`, async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "2 Фотографии", exact: true }).click();
-      const base64 = await page.evaluate(() => {
+      const base64 = await page.evaluate((landscape) => {
         const canvas = document.createElement("canvas");
-        canvas.width = 320;
-        canvas.height = 480;
+        canvas.width = landscape ? 1200 : 800;
+        canvas.height = landscape ? 800 : 1200;
         const context = canvas.getContext("2d")!;
-        context.fillStyle = "#ff0000";
-        context.fillRect(0, 0, 320, 480);
+        context.fillStyle = "#dddddd";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        const size = 200;
+        for (const [color, x, y] of [
+          ["#ff0000", 0, 0],
+          ["#00ff00", canvas.width - size, 0],
+          ["#0000ff", 0, canvas.height - size],
+          ["#ff00ff", canvas.width - size, canvas.height - size],
+        ] as const) {
+          context.fillStyle = color;
+          context.fillRect(x, y, size, size);
+        }
         return canvas.toDataURL("image/png").split(",")[1];
-      });
+      }, landscape);
       await page.getByLabel("Загрузить фотографии мамы").setInputFiles({
         name: "test-photo.png", mimeType: "image/png", buffer: Buffer.from(base64, "base64"),
       });
       await expect(page.locator(".photo-item")).toHaveCount(1);
+      // Касание фотографии не должно самопроизвольно включать cover или zoom.
+      const preview = page.locator(".preview-board .photo-clip").first();
+      await expect(page.locator(".preview-board .photo-gesture")).toHaveCount(0);
+      await preview.dispatchEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: 100, clientY: 100, bubbles: true });
+      await preview.dispatchEvent("pointermove", { pointerId: 1, pointerType: "touch", clientX: 140, clientY: 140, bubbles: true });
+      await preview.dispatchEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: 140, clientY: 140, bubbles: true });
+      await expect(preview).toHaveClass(/fit-contain/);
+      await expect(page.locator("#export-poster img")).toHaveCSS("object-fit", "contain");
+      await page.getByRole("button", { name: "Ручная обрезка", exact: true }).click();
+      await expect(page.locator(".preview-board .photo-gesture")).toHaveCount(1);
+      await page.getByRole("button", { name: "Фото целиком", exact: true }).click();
+      await expect(page.locator(".preview-board .photo-gesture")).toHaveCount(0);
       await page.getByRole("button", { name: "Скачать PDF", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Плакат готов!" });
       await expect(dialog).toBeVisible({ timeout: 45000 });
@@ -76,6 +104,7 @@ test.describe("Мобильный PDF", () => {
       const pixels = countRedPdfPixels(pdf);
       expect(pixels.width).toBe(1400);
       expect(pixels.red).toBeGreaterThan(10000);
+      for (const count of pixels.corners) expect(count).toBeGreaterThan(10000);
       const pngEvent = page.waitForEvent("download");
       await dialog.getByRole("button", { name: "Сохранить плакат картинкой", exact: true }).click();
       const pngDownload = await pngEvent;
@@ -91,14 +120,19 @@ test.describe("Мобильный PDF", () => {
         const context = canvas.getContext("2d")!;
         context.drawImage(image, 0, 0);
         const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let count = 0;
+        const counts = [0, 0, 0, 0];
         for (let i = 0; i < data.length; i += 4) {
-          if (data[i] > 240 && data[i + 1] < 20 && data[i + 2] < 20) count++;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 240 && g < 20 && b < 20) counts[0]++;
+          if (r < 20 && g > 240 && b < 20) counts[1]++;
+          if (r < 20 && g < 20 && b > 240) counts[2]++;
+          if (r > 240 && g < 20 && b > 240) counts[3]++;
         }
-        return count;
+        return counts;
       }, png.toString("base64"));
-      expect(red).toBeGreaterThan(10000);
+      for (const count of red) expect(count).toBeGreaterThan(10000);
       expect(page.context().pages()).toHaveLength(1);
       await expect(page.locator(".holiday-author-name")).toHaveText("Яна Акимова");
     });
+    }
  });

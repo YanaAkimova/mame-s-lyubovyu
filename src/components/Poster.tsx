@@ -229,6 +229,7 @@ export function Poster({
           const fit = cropped ? "cover" : "contain";
           const gestureReady =
             interactive &&
+            cropped &&
             typeof onPhotoChange === "function" &&
             photos.length === 1;
           const alt = state.photos.length
@@ -246,12 +247,7 @@ export function Poster({
                     initialZoom={cropped ? photo.zoom : 1}
                     fit={fit}
                     onChange={(next) =>
-                      onPhotoChange?.(
-                        photo.id,
-                        cropped
-                          ? next
-                          : { ...next, fit: "cover", cropConfirmed: true },
-                      )
+                      onPhotoChange?.(photo.id, next)
                     }
                   />
                 ) : (

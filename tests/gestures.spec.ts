@@ -26,6 +26,7 @@ async function upload(page: Page) {
   await expect(page.locator(".preview-caption").first()).toContainText(
     "И немного твоей любви",
   );
+  await page.getByRole("button", { name: "Ручная обрезка", exact: true }).click();
 }
 
 async function slideFinger(
@@ -139,7 +140,7 @@ test("pinch to zoom enlarges the photo and stays within the limit", async ({
   const zoomAfter = await readZoom(page);
   expect(zoomAfter).toBeGreaterThan(zoomBefore);
   expect(zoomAfter).toBeLessThanOrEqual(2.5);
-  // Увеличение автоматически включает ручную обрезку.
+  // Жест сохраняет явно включённый режим ручной обрезки.
   await expect(
     page.getByRole("button", { name: "Ручная обрезка" }),
   ).toHaveAttribute("aria-pressed", "true");

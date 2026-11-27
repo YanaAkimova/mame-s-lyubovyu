@@ -59,11 +59,11 @@ test.describe("Мобильный PDF", () => {
       });
       await expect(page.locator(".photo-item")).toHaveCount(1);
       await page.getByRole("button", { name: "Скачать PDF", exact: true }).click();
-      const dialog = page.getByRole("dialog", { name: "Плакат готов к сохранению" });
+      const dialog = page.getByRole("dialog", { name: "Плакат готов!" });
       await expect(dialog).toBeVisible({ timeout: 45000 });
       await expect(page.getByRole("button", { name: "Скачать PDF", exact: true })).toBeEnabled();
       const pdfEvent = page.waitForEvent("download");
-      await dialog.getByRole("button", { name: "Сохранить PDF", exact: true }).click();
+      await dialog.getByRole("button", { name: "Сохранить PDF на устройство", exact: true }).click();
       const pdfDownload = await pdfEvent;
       expect(pdfDownload.suggestedFilename()).toBe("mame-s-lyubovyu-A4.pdf");
       const pdf = await readFile((await pdfDownload.path())!);
@@ -74,7 +74,7 @@ test.describe("Мобильный PDF", () => {
       expect(pixels.width).toBe(1400);
       expect(pixels.red).toBeGreaterThan(10000);
       const pngEvent = page.waitForEvent("download");
-      await dialog.getByRole("button", { name: "Сохранить картинкой", exact: true }).click();
+      await dialog.getByRole("button", { name: "Сохранить плакат картинкой", exact: true }).click();
       const pngDownload = await pngEvent;
       expect(pngDownload.suggestedFilename()).toBe("mame-s-lyubovyu.png");
       const png = await readFile((await pngDownload.path())!);

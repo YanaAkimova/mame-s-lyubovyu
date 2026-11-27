@@ -10,25 +10,25 @@ test("project authorship and first-person purpose are easy to find", async ({
 }) => {
   await expect(page.locator('meta[name="author"]')).toHaveAttribute(
     "content",
-    "Яна Акимова",
+    "Яна",
   );
-  await expect(page).toHaveTitle(/Проект Яны Акимовой/);
+  await expect(page).toHaveTitle(/Проект Яны/);
   await page.getByRole("button", { name: "О проекте", exact: true }).click();
   const story = page.locator("#about-project");
   await expect(story).toBeInViewport();
   await expect(story).toBeFocused();
-  await expect(story.locator(".author-note-copy > p")).toHaveCount(4);
+  await expect(story.locator(".author-note-copy > p")).toHaveCount(5);
   await expect(story).toContainText("Я создала проект «Маме. С любовью.»");
   await expect(story).toContainText("Для меня ценность этой мастерской");
   await expect(story).toContainText(
     "говорить о любви важно не только в праздник",
   );
   await expect(story.locator(".author-signature strong")).toHaveText(
-    "Яна Акимова",
+    "Яна",
   );
   await page
     .getByRole("button", {
-      name: "Об авторе проекта: Яна Акимова",
+      name: "Об авторе проекта: Яна",
       exact: true,
     })
     .click();
@@ -44,7 +44,7 @@ test("the author section is accessible from the mobile menu", async ({
   await expect(page.locator(".mobile-nav")).toHaveCount(0);
   await expect(page.locator("#about-project")).toBeInViewport();
   await expect(page.locator(".author-signature strong")).toHaveText(
-    "Яна Акимова",
+    "Яна",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
@@ -59,11 +59,11 @@ test("project credit never replaces the child's gift signature or prints on the 
   await expect(page.locator("#export-poster .poster-signature")).toHaveText(
     "С любовью, твоя Маша",
   );
-  await expect(page.locator("#export-poster")).not.toContainText("Яна Акимова");
-  await expect(page.locator("#print-area")).not.toContainText("Яна Акимова");
+  await expect(page.locator("#export-poster")).not.toContainText("Яна");
+  await expect(page.locator("#print-area")).not.toContainText("Яна");
   await expect(page.locator(".video-canvas")).not.toHaveAttribute(
     "aria-label",
-    /Яна Акимова/,
+    /Яна/,
   );
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("#about-project")).not.toBeVisible();

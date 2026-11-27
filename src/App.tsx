@@ -30,7 +30,6 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
-  Upload,
   UserRound,
   UsersRound,
   X,
@@ -61,7 +60,14 @@ import VideoWorkshop from "./components/VideoWorkshop";
 import ProjectAuthor, { PROJECT_AUTHOR_NAME } from "./components/ProjectAuthor";
 import ProjectSupport from "./components/ProjectSupport";
 import HolidayWelcome from "./components/HolidayWelcome";
-import { downloadPoster, loadDrafts, persistDrafts, readPhoto } from "./lib";
+import {
+  renderPosterAssets,
+  saveBlob,
+  sharePosterImage,
+  loadDrafts,
+  persistDrafts,
+  readPhoto,
+} from "./lib";
 
 type ModalName =
   | "how"
@@ -72,7 +78,6 @@ type ModalName =
   | "preview"
   | "example"
   | "print"
-  | "crop"
   | null;
 type Output = "pdf" | "print";
 
@@ -96,7 +101,6 @@ function App() {
   const [dragging, setDragging] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [pendingOutput, setPendingOutput] = useState<Output>("pdf");
   const [wishCategory, setWishCategory] = useState("Новые");
   const [wishOffset, setWishOffset] = useState(0);
   const [className, setClassName] = useState("3Б");
@@ -325,6 +329,7 @@ function App() {
     }
   }
 
+  /** Скачивает PDF автоматически и сразу предлагает сохранить плакат в фотопленку. */
   async function performOutput(output: Output) {
     if (output === "print") {
       setModal("print");
@@ -335,8 +340,25 @@ function App() {
     if (!node || exporting) return;
     setExporting(true);
     try {
-      await downloadPoster(node);
-      setToast({ text: "PDF готов! Распечатай его на А4 и подари маме." });
+      const assets = await renderPosterAssets(node);
+      saveBlob(assets.pdfBlob, assets.pdfName);
+      const share = await sharePosterImage(assets);
+      if (share === "shared") {
+        setToast({
+          text: "Готово! PDF скачан, а плакат сохранился в фотопленку.",
+        });
+      } else if (share === "failed") {
+        saveBlob(assets.imageBlob, assets.imageName);
+        setToast({
+          text: "PDF скачан. Фотопленка не открылась, поэтому плакат сохранён картинкой.",
+        });
+      } else if (share === "cancelled") {
+        setToast({ text: "PDF скачан. Распечатай его на А4 и подари маме." });
+      } else {
+        setToast({
+          text: "PDF скачан! Файл лежит в загрузках. Распечатай его на А4.",
+        });
+      }
     } catch (error) {
       console.error("Poster export failed:", error);
       setToast({
@@ -349,10 +371,7 @@ function App() {
   }
 
   function requestOutput(output: Output) {
-    if (!editor.photos.length) {
-      setPendingOutput(output);
-      setModal("example");
-    } else void performOutput(output);
+    void performOutput(output);
   }
 
   async function printPoster() {
@@ -927,14 +946,23 @@ function App() {
                                       ? "selected"
                                       : ""
                                   }
-                                  onClick={() =>
-                                    option.value === "cover"
-                                      ? setModal("crop")
-                                      : updatePhoto(
-                                          selectedPhoto.id,
-                                          safePhoto(selectedPhoto),
-                                        )
-                                  }
+                                  onClick={() => {
+                                    if (option.value === "cover") {
+                                      updatePhoto(selectedPhoto.id, {
+                                        ...selectedPhoto,
+                                        fit: "cover",
+                                        cropConfirmed: true,
+                                        x: 50,
+                                        y: 50,
+                                        zoom: 1,
+                                      });
+                                      return;
+                                    }
+                                    updatePhoto(
+                                      selectedPhoto.id,
+                                      safePhoto(selectedPhoto),
+                                    );
+                                  }}
                                 >
                                   {option.label}
                                 </button>
@@ -1278,7 +1306,13 @@ function App() {
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, delay: 0.3 }}
                   >
-                    <PosterFrame state={editor} />
+                    <PosterFrame
+                      state={editor}
+                      interactive={workspace === "poster" && !exporting}
+                      onPhotoChange={(photoId, next) =>
+                        updatePhoto(photoId, next)
+                      }
+                    />
                   </motion.div>
                 </div>
                 <div className="preview-bottom">
@@ -1736,68 +1770,6 @@ function App() {
                   <Bookmark size={15} /> Сохранить
                 </button>
               </div>
-            </Modal>
-          )}
-
-          {modal === "example" && (
-            <Modal title="Добавим немного тебя?" onClose={closeModal}>
-              <div className="example-illustration">
-                <ImagePlus size={44} strokeWidth={1.2} />
-                <DrawnHeart />
-              </div>
-              <p className="modal-intro centered">
-                Пока на плакате фотография для примера. С вашим снимком подарок
-                станет по-настоящему личным.
-              </p>
-              <button
-                className="primary-button full-button"
-                onClick={() => {
-                  setModal(null);
-                  goToStep(2);
-                }}
-              >
-                <Upload size={17} /> Добавить своё фото
-              </button>
-              <button
-                className="plain-button full-button"
-                onClick={() => void performOutput(pendingOutput)}
-              >
-                Продолжить с фотографией-примером
-              </button>
-            </Modal>
-          )}
-
-          {modal === "crop" && selectedPhoto && (
-            <Modal title="Оставим весь снимок?" onClose={closeModal}>
-              <p className="modal-intro">
-                Ручная обрезка может скрыть лица, руки и важные детали по краям.
-                Для детских подарков мы рекомендуем «Фото целиком» с аккуратным
-                паспарту. Исходный файл при этом не меняется.
-              </p>
-              <button
-                className="primary-button full-button"
-                onClick={() => {
-                  updatePhoto(selectedPhoto.id, safePhoto(selectedPhoto));
-                  closeModal();
-                }}
-              >
-                <ShieldCheck size={17} /> Оставить фото целиком
-              </button>
-              <button
-                className="plain-button full-button"
-                onClick={() => {
-                  updatePhoto(selectedPhoto.id, {
-                    fit: "cover",
-                    cropConfirmed: true,
-                    x: 50,
-                    y: 50,
-                    zoom: 1,
-                  });
-                  closeModal();
-                }}
-              >
-                Я хочу настроить обрезку вручную
-              </button>
             </Modal>
           )}
 

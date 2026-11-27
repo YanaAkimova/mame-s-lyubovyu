@@ -53,10 +53,10 @@ test("institutional credit does not replace authorship or appear on personal gif
 }) => {
   await expect(page.locator('meta[name="author"]')).toHaveAttribute(
     "content",
-    "Яна Акимова",
+    "Яна",
   );
   await expect(page.locator(".author-signature strong")).toHaveText(
-    "Яна Акимова",
+    "Яна",
   );
   await expect(page.locator("#export-poster")).not.toContainText("Гимназия");
   await expect(

@@ -120,7 +120,20 @@ export async function readPhoto(file: File): Promise<Photo> {
   }
 }
 
-export async function downloadPoster(node: HTMLElement) {
+const POSTER_PDF_NAME = "mame-s-lyubovyu-A4.pdf";
+const POSTER_IMAGE_NAME = "mame-s-lyubovyu.png";
+
+export interface PosterAssets {
+  pdfBlob: Blob;
+  imageBlob: Blob;
+  pdfName: string;
+  imageName: string;
+}
+
+/** Готовит PDF для печати и картинку для фотопленки одним рендером. */
+export async function renderPosterAssets(
+  node: HTMLElement,
+): Promise<PosterAssets> {
   await document.fonts.ready;
   await Promise.all(
     Array.from(node.querySelectorAll("img")).map((image) => image.decode()),
@@ -146,5 +159,64 @@ export async function downloadPoster(node: HTMLElement) {
     subject: "Mother's Day A4 poster",
     creator: "Mame",
   });
-  pdf.save("mame-s-lyubovyu-A4.pdf");
+  const imageBlob = await toBlob(image);
+  if (!imageBlob)
+    throw new Error("Не получилось подготовить изображение плаката.");
+  return {
+    pdfBlob: pdf.output("blob"),
+    imageBlob,
+    pdfName: POSTER_PDF_NAME,
+    imageName: POSTER_IMAGE_NAME,
+  };
+}
+
+async function toBlob(dataUrl: string): Promise<Blob | null> {
+  const response = await fetch(dataUrl);
+  return response.ok ? response.blob() : null;
+}
+
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export type ShareResult = "shared" | "cancelled" | "unsupported" | "failed";
+
+/**
+ * Открывает системное меню «Сохранить изображение», чтобы плакат попал
+ * в фотопленку телефона. Работает только по свежему касанию пользователя.
+ */
+export async function sharePosterImage(
+  assets: PosterAssets,
+): Promise<ShareResult> {
+  if (typeof navigator === "undefined") return "unsupported";
+  const share = navigator.share;
+  if (typeof share !== "function") return "unsupported";
+  const file = new File([assets.imageBlob], assets.imageName, {
+    type: assets.imageBlob.type || "image/png",
+  });
+  const payload = { files: [file], title: "Маме. С любовью." };
+  const canShare =
+    typeof navigator.canShare === "function" && navigator.canShare(payload);
+  if (!canShare) return "unsupported";
+  // Свежее касание теряется, пока рендерится плакат: не показываем меню зря.
+  if (!navigator.userActivation?.isActive) return "unsupported";
+  try {
+    await share(payload);
+    return "shared";
+  } catch (error) {
+    if (
+      error instanceof DOMException &&
+      (error.name === "AbortError" || error.name === "NotAllowedError")
+    ) {
+      return error.name === "AbortError" ? "cancelled" : "failed";
+    }
+    return "failed";
+  }
 }

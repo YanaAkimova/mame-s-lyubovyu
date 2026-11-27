@@ -93,12 +93,6 @@ test("uploads, cropping, multiple-photo layout and removal work", async ({
   await page
     .getByRole("button", { name: "Ручная обрезка", exact: true })
     .click();
-  await page
-    .getByRole("button", {
-      name: "Я хочу настроить обрезку вручную",
-      exact: true,
-    })
-    .click();
   const zoom = page.getByRole("slider", { name: "Приблизить" });
   await zoom.fill("1.5");
   await expect(page.locator("#export-poster .poster-photo img")).toHaveCSS(
@@ -241,6 +235,98 @@ test("downloads a real single-page A4 PDF with the uploaded photograph", async (
   expect(firstPdfPixel(buffer)).toEqual(expectedBackground);
 });
 
+test("PDF downloads automatically, with no extra confirmation dialogs", async ({
+  page,
+}) => {
+  // Фотография-пример уже стоит в рамке: никаких вопросов перед скачиванием.
+  await expect(page.locator("#export-poster .poster-photo img")).toHaveCount(1);
+  await page.getByRole("button", { name: "3 Пожелания", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.locator(".step-button").first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать PDF", exact: true }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("mame-s-lyubovyu-A4.pdf");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".toast")).toContainText("PDF скачан");
+  await expect(
+    page.getByRole("button", { name: "Скачать PDF", exact: true }),
+  ).toBeEnabled();
+});
+
+test("on a phone the poster is offered straight to the photo library", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "2 Фотографии", exact: true }).click();
+  await page
+    .getByLabel("Загрузить фотографии мамы")
+    .setInputFiles("public/images/mother-hug.jpg");
+  await expect(page.locator(".photo-item")).toHaveCount(1);
+  // Эмулируем телефон: системное меню «Сохранить изображение» доступно сразу.
+  await page.evaluate(() => {
+    let latest: { files: File[] } | null = null;
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: (data?: { files?: File[] }) => Boolean(data?.files?.length),
+    });
+    Object.defineProperty(navigator, "userActivation", {
+      configurable: true,
+      value: { isActive: true, hasBeenActive: true },
+    });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data?: { files?: File[] }) => {
+        latest = { files: data?.files ?? [] };
+        window.dispatchEvent(new CustomEvent("poster-shared"));
+        return Promise.resolve();
+      },
+    });
+    (
+      window as unknown as { __sharedPoster?: { files: File[] } }
+    ).__sharedPoster = null as never;
+    (
+      window as unknown as { __getSharedPoster?: () => unknown }
+    ).__getSharedPoster = () => latest;
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Скачать PDF", exact: true }).click();
+  // PDF сохраняется автоматически, как и раньше.
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("mame-s-lyubovyu-A4.pdf");
+  await page.waitForFunction(
+    () =>
+      Boolean(
+        (
+          window as unknown as { __getSharedPoster?: () => unknown }
+        ).__getSharedPoster?.(),
+      ),
+    undefined,
+    { timeout: 15000 },
+  );
+  const shared = await page.evaluate(() => {
+    const get = (
+      window as unknown as {
+        __getSharedPoster?: () => { files: File[] } | null;
+      }
+    ).__getSharedPoster;
+    const shared = get?.();
+    const file = shared?.files?.[0];
+    return {
+      count: shared?.files?.length ?? 0,
+      name: file?.name ?? "",
+      type: file?.type ?? "",
+    };
+  });
+  expect(shared.count).toBe(1);
+  expect(shared.name).toBe("mame-s-lyubovyu.png");
+  expect(shared.type).toBe("image/png");
+  await expect(page.locator(".toast")).toContainText("фотопленку");
+});
+
 test("dark premium designs retain their exact background in the PDF", async ({
   page,
 }) => {
@@ -276,11 +362,8 @@ test("dark premium designs retain their exact background in the PDF", async ({
 test("sample photo warning, print settings and print layout work", async ({
   page,
 }) => {
+  // Печать открывается сразу: окно-подтверждение с фотографией-примером убрано.
   await page.getByRole("button", { name: "Печать", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("Добавим немного тебя?");
-  await page
-    .getByRole("button", { name: "Продолжить с фотографией-примером" })
-    .click();
   await expect(page.getByRole("dialog")).toContainText(
     "Последний шаг до объятий",
   );
@@ -500,12 +583,6 @@ test("mother and child mode keeps the complete photograph in frame", async ({
   );
   await page
     .getByRole("button", { name: "Ручная обрезка", exact: true })
-    .click();
-  await page
-    .getByRole("button", {
-      name: "Я хочу настроить обрезку вручную",
-      exact: true,
-    })
     .click();
   await expect(page.locator("#export-poster .poster-photo img")).toHaveCSS(
     "object-fit",

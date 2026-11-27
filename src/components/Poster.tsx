@@ -13,6 +13,7 @@ import {
   type EditorState,
   type Motif,
 } from "../data";
+import PhotoGesture from "./PhotoGesture";
 
 export const POSTER_WIDTH = 560;
 export const POSTER_HEIGHT = 792;
@@ -130,10 +131,24 @@ export function Poster({
   state,
   id,
   className = "",
+  interactive = false,
+  onPhotoChange,
 }: {
   state: EditorState;
   id?: string;
   className?: string;
+  /** Включает управление жестами — только в живом предпросмотре. */
+  interactive?: boolean;
+  onPhotoChange?: (
+    photoId: string,
+    next: {
+      x: number;
+      y: number;
+      zoom: number;
+      fit?: "cover" | "contain";
+      cropConfirmed?: boolean;
+    },
+  ) => void;
 }) {
   const posterRef = useRef<HTMLDivElement>(null);
   const template = getTemplate(state.templateId);
@@ -212,28 +227,50 @@ export function Poster({
         {photos.map((photo, index) => {
           const cropped = isPhotoCropped(photo);
           const fit = cropped ? "cover" : "contain";
+          const gestureReady =
+            interactive &&
+            typeof onPhotoChange === "function" &&
+            photos.length === 1;
+          const alt = state.photos.length
+            ? `Фото ${index + 1} для мамы`
+            : "Фотография для примера";
           return (
             <div className={`poster-photo photo-${index + 1}`} key={photo.id}>
               <div className={`photo-clip fit-${fit}`}>
-                <img
-                  src={photo.src}
-                  alt={
-                    state.photos.length
-                      ? `Фото ${index + 1} для мамы`
-                      : "Фотография для примера"
-                  }
-                  draggable={false}
-                  style={{
-                    objectFit: fit,
-                    objectPosition: cropped
-                      ? `${photo.x}% ${photo.y}%`
-                      : "50% 50%",
-                    transform: cropped ? `scale(${photo.zoom})` : "none",
-                    transformOrigin: cropped
-                      ? `${photo.x}% ${photo.y}%`
-                      : "center",
-                  }}
-                />
+                {gestureReady ? (
+                  <PhotoGesture
+                    src={photo.src}
+                    alt={alt}
+                    initialX={cropped ? photo.x : 50}
+                    initialY={cropped ? photo.y : 50}
+                    initialZoom={cropped ? photo.zoom : 1}
+                    fit={fit}
+                    onChange={(next) =>
+                      onPhotoChange?.(
+                        photo.id,
+                        cropped
+                          ? next
+                          : { ...next, fit: "cover", cropConfirmed: true },
+                      )
+                    }
+                  />
+                ) : (
+                  <img
+                    src={photo.src}
+                    alt={alt}
+                    draggable={false}
+                    style={{
+                      objectFit: fit,
+                      objectPosition: cropped
+                        ? `${photo.x}% ${photo.y}%`
+                        : "50% 50%",
+                      transform: cropped ? `scale(${photo.zoom})` : "none",
+                      transformOrigin: cropped
+                        ? `${photo.x}% ${photo.y}%`
+                        : "center",
+                    }}
+                  />
+                )}
               </div>
             </div>
           );
@@ -253,9 +290,22 @@ export function Poster({
 export function PosterFrame({
   state,
   className = "",
+  interactive = false,
+  onPhotoChange,
 }: {
   state: EditorState;
   className?: string;
+  interactive?: boolean;
+  onPhotoChange?: (
+    photoId: string,
+    next: {
+      x: number;
+      y: number;
+      zoom: number;
+      fit?: "cover" | "contain";
+      cropConfirmed?: boolean;
+    },
+  ) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -271,7 +321,11 @@ export function PosterFrame({
   return (
     <div ref={ref} className={`poster-frame ${className}`}>
       <div className="poster-scale" style={{ transform: `scale(${scale})` }}>
-        <Poster state={state} />
+        <Poster
+          state={state}
+          interactive={interactive}
+          onPhotoChange={onPhotoChange}
+        />
       </div>
     </div>
   );

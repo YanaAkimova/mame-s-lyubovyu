@@ -13,7 +13,7 @@ test("brief holiday history and the author's greeting appear before the editor",
   await expect(welcome).toContainText("официально учреждён в 1998 году");
   await expect(welcome).toContainText("последнее воскресенье ноября");
   await expect(welcome.locator(".holiday-author-name")).toHaveText(
-    "Яна Акимова",
+    "Яна",
   );
   await expect(welcome.locator(".holiday-greeting p")).toContainText(
     "Дорогие мамы, желаю вам",
@@ -54,7 +54,7 @@ test("the introductory texts do not enter the child's printable gift", async ({
   page,
 }) => {
   await expect(page.locator("#export-poster")).not.toContainText("1998");
-  await expect(page.locator("#export-poster")).not.toContainText("Яна Акимова");
+  await expect(page.locator("#export-poster")).not.toContainText("Яна");
   await expect(page.locator("#export-poster")).not.toContainText(
     "Дорогие мамы, желаю вам",
   );

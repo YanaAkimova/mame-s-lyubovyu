@@ -97,8 +97,8 @@ export default function VideoWorkshop({
     const image = new Image();
     image.src =
       settings.format === "portrait"
-        ? "/images/mother-hug.jpg"
-        : "/images/mother-together.jpg";
+        ? `${import.meta.env.BASE_URL}images/mother-hug.jpg`
+        : `${import.meta.env.BASE_URL}images/mother-together.jpg`;
     void image
       .decode()
       .then(() => {

@@ -565,7 +565,7 @@ export const initialState: EditorState = {
 
 const portraitExample: Photo = {
   id: "sample-portrait",
-  src: "/images/mother-portrait.jpg",
+  src: `${import.meta.env.BASE_URL}images/mother-portrait.jpg`,
   name: "Портрет для примера",
   x: 50,
   y: 35,
@@ -574,7 +574,7 @@ const portraitExample: Photo = {
 };
 const togetherExample: Photo = {
   id: "sample-together",
-  src: "/images/mother-together.jpg",
+  src: `${import.meta.env.BASE_URL}images/mother-together.jpg`,
   name: "Мама с ребёнком, пример",
   x: 43,
   y: 50,
@@ -588,7 +588,7 @@ export function getDemoPhotos(template: Template, mode: PhotoMode): Photo[] {
   const family: Photo = {
     ...togetherExample,
     id: "sample-family",
-    src: "/images/mother-hug.jpg",
+    src: `${import.meta.env.BASE_URL}images/mother-hug.jpg`,
   };
   if (template.photoSlots === 2) return [portraitExample, family];
   if (template.photoSlots === 4)

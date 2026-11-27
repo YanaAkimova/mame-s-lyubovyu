@@ -3,7 +3,7 @@ export default function ProjectSupport() {
     <figure className="project-support" aria-label="Поддержка проекта">
       <img
         className="project-support-logo"
-        src="/images/gymnasium-11-logo.jpg"
+        src={`${import.meta.env.BASE_URL}images/gymnasium-11-logo.jpg`}
         alt="Логотип гимназии № 11"
         width={96}
         height={96}
